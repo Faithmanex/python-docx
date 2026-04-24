@@ -43,3 +43,20 @@ class CT_Hyperlink(BaseOxmlElement):
         `CT_Hyperlink` stores the hyperlink-text as one or more `w:r` children.
         """
         return "".join(r.text for r in self.xpath("w:r"))
+
+    def delete(self):
+        """Remove this `w:hyperlink` element while preserving its content.
+
+        The visible text of a hyperlink is contained in `w:r` elements that are children
+        of the `w:hyperlink` element. These children are moved to be siblings of the
+        hyperlink, inserted immediately before it. Then the hyperlink element is removed.
+        """
+        parent = self.getparent()
+        if parent is None:
+            return
+
+        # Move all children of the hyperlink to be immediately before the hyperlink
+        for child in self:
+            self.addprevious(child)
+
+        parent.remove(self)
