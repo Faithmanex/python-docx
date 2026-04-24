@@ -43,3 +43,27 @@ class DescribeCT_Hyperlink:
         assert [type(r) for r in rs] == [CT_R, CT_R]
         assert rs[0].text == "blog"
         assert rs[1].text == " post"
+
+    def it_can_delete_itself_while_preserving_its_runs(self):
+        cxml = 'w:p/(w:r/w:t"the ",w:hyperlink{r:id=rId6,w:history=1}/(w:r/w:t"blog",w:r/w:t" post"),w:r/w:t" now")'
+        p = element(cxml)
+        hyperlink = cast(CT_Hyperlink, p.xpath("./w:hyperlink")[0])
+
+        hyperlink.delete()
+
+        assert len(p.xpath("./w:hyperlink")) == 0
+        rs = p.xpath("./w:r")
+        assert len(rs) == 4
+        assert rs[0].text == "the "
+        assert rs[1].text == "blog"
+        assert rs[2].text == " post"
+        assert rs[3].text == " now"
+
+    def it_does_nothing_if_deleted_without_parent(self):
+        cxml = 'w:hyperlink{r:id=rId6,w:history=1}/w:r/w:t"blog post"'
+        hyperlink = cast(CT_Hyperlink, element(cxml))
+
+        hyperlink.delete()
+
+        assert len(hyperlink.xpath("./w:r")) == 1
+        assert hyperlink.xpath("./w:r")[0].text == "blog post"

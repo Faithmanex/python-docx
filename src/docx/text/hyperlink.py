@@ -79,6 +79,15 @@ class Hyperlink(Parented):
         """
         return self._hyperlink.anchor or ""
 
+    def delete(self):
+        """Remove this hyperlink while preserving its visible text.
+
+        The visible text of a hyperlink is contained in `Run` objects that are children
+        of the hyperlink. These runs are moved to be siblings of the hyperlink, inserted
+        immediately before it. Then the hyperlink element is removed from the document.
+        """
+        self._hyperlink.delete()
+
     @property
     def runs(self) -> list[Run]:
         """List of |Run| instances in this hyperlink.

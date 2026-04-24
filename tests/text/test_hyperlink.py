@@ -129,6 +129,17 @@ class DescribeHyperlink:
 
         assert hyperlink.url == expected_value
 
+    def it_can_delete_itself(self, fake_parent: t.ProvidesStoryPart):
+        p_cxml = 'w:p/w:hyperlink{r:id=rId6}/w:r/w:t"post"'
+        p = element(p_cxml)
+        hlink = cast(CT_Hyperlink, p.xpath("w:hyperlink")[0])
+        hyperlink = Hyperlink(hlink, fake_parent)
+
+        hyperlink.delete()
+
+        assert len(p.xpath("w:hyperlink")) == 0
+        assert len(p.xpath("w:r")) == 1
+
     # -- fixtures --------------------------------------------------------------------
 
     @pytest.fixture
